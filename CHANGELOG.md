@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3
+
+### Fixed
+
+- The plugin no longer fails to start when its saved state file cannot be read (permission denied), which can happen after upgrading from a version saved by a different user. It starts with no guests, keeps the old file as `vm.json.unreadable-*` so it cannot be overwritten, and shows a warning in the Proxmox Power tab. To get the saved guests back, run `chown --reference=. vm.json.unreadable-* && mv vm.json.unreadable-* vm.json` inside `plugin-data/pve-power` before adding guests again, then restart the plugin. A stale unreadable temp file no longer blocks saving.
+
 ## 0.8.2
 
 ### Changed
