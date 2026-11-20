@@ -4,7 +4,10 @@
 
 ### Fixed
 
-- The plugin no longer fails to start when its saved state file cannot be read (permission denied), which can happen after upgrading from a version saved by a different user. It starts with no guests, keeps the old file as `vm.json.unreadable-*` so it cannot be overwritten, and shows a warning in the Proxmox Power tab. To get the saved guests back, run `chown --reference=. vm.json.unreadable-* && mv vm.json.unreadable-* vm.json` inside `plugin-data/pve-power` before adding guests again, then restart the plugin. A stale unreadable temp file no longer blocks saving.
+- Fixed the plugin failing to start ("did not start: EACCES: permission denied, open '.../pve-power/vm.json'") after upgrading from 0.8.0 or earlier. Those versions saved your guests as the Termix server's user. Since 0.8.1 the plugin runs as its own user and could not read that file.
+- When the saved file cannot be read, the plugin now starts with no guests, keeps the old file as `vm.json.unreadable-*` so it cannot be overwritten, and shows a warning in the Proxmox Power tab.
+- To get your saved guests back, run this once, before adding guests again, then restart the plugin. `/app/data` is the default Docker data folder; replace `<termix-container>` with your container name: `docker exec -u 0 <termix-container> sh -c 'cd /app/data/plugin-data/pve-power && chown --reference=. vm.json.unreadable-* && mv vm.json.unreadable-* vm.json'`
+- A leftover temporary state file that the plugin cannot write no longer blocks saving.
 
 ## 0.8.2
 
