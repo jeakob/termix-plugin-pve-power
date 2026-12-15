@@ -2,11 +2,17 @@
 
 ## 0.8.4
 
+### Fixed
+
+- The power buttons are back on your linked hosts after upgrading Termix. If the plugin couldn't read the guests it had saved, it started empty and no host showed the buttons.
+- The host buttons and the Proxmox Power entry in the sidebar show their proper icons again instead of a puzzle piece. Termix 26.11 only recognises the standard Lucide icons.
+
 ### Changed
 
-- Host actions and the rail entry use Lucide icons again. Termix 26.11 draws plugin icons by name and showed a puzzle piece for the plugin's own drawn icons.
-- Saved guests and monitoring state now live in the Termix database instead of `vm.json`, so a file owner change after a Termix upgrade can no longer lock the plugin out of them. Needs the new `kv:own` capability, which Termix asks you to approve when you update.
-- On first start the plugin copies a readable `vm.json` into the database and leaves the file in place as a backup. If the file cannot be read, the plugin starts empty as in 0.8.3, keeps its warning, and tries the file again on the next start until you add a guest.
+- Your saved guests are now kept in Termix's own database instead of a `vm.json` file, so a Termix upgrade can no longer leave the plugin unable to read them.
+- Updating asks you to approve one new permission, `kv:own`, for that.
+- On first start the plugin copies your guests from `vm.json` into the database. The file stays where it is as a backup. If the file can't be read, you still get the warning from 0.8.3 and the plugin tries it again on the next start, until you add a guest.
+- If buttons are missing after the update, refresh the page. If that doesn't help, reinstall the plugin and add your guests again.
 
 ## 0.8.3
 
