@@ -3,17 +3,9 @@ import React, { useEffect, useState } from "react";
 import { usePermission, usePluginApi, useSettings, useTranslation } from "@termix-ssh/plugin-sdk/frontend";
 import { ListBadge, PanelShell } from "@termix-ssh/plugin-sdk/ui";
 import { toast } from "sonner";
+import { Pencil as Edit, Play, PlugZap, Power, RotateCw as Restart, Square as Stop } from "lucide-react";
 
 const h = React.createElement;
-// 24px line icons, 2px round strokes, so they sit next to the host's own icons.
-const icon = (...paths) => props => h("svg", { ...props, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true },
-  ...paths.map(d => h("path", { key: d, d })));
-const Power = icon("M12 2v10", "M18.36 6.64a9 9 0 1 1-12.72 0");
-const Stop = icon("M5 5h14v14H5z");
-const Play = icon("m5 3 14 9-14 9V3z");
-const Restart = icon("M20 11a8 8 0 1 0 1 4", "M20 4v7h-7");
-const Edit = icon("M12 20h9", "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z");
-const PlugZap = icon("M12 22v-5", "M9 8V2", "M15 8V2", "M18 8v4a6 6 0 0 1-12 0V8z", "m14 14-2 3h4l-2 3");
 const guestLabel = (t, { type, vmid }) => t(type === "lxc" ? "guest.lxc" : "guest.qemu", { vmid });
 
 // Pre-selects the connection host whose address is the guest's Proxmox name. Returns "" unless exactly one free host matches.

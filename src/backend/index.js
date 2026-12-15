@@ -1,4 +1,4 @@
-import { readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { readdir, readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { evaluate, hasShutdownRule, validateConfig } from "./policy.js";
 
@@ -59,19 +59,26 @@ const guestKey = config => `${config.hostId}:${config.type}:${config.node}:${con
 export async function activate(ctx) {
   const dataDir = await ctx.files.dataDir();
   const statePath = join(dataDir, "vm.json");
-  let stored;
-  try {
-    stored = JSON.parse(await readFile(statePath, "utf8"));
-  } catch (error) {
-    // Unreadable state (e.g. a file left by an older root-run plugin) must not stop startup.
-    if (error.code === "EACCES" || error.code === "EPERM") {
-      // Keep the old file for an admin to restore; renaming needs write access to the folder, not the file.
-      const kept = `${statePath}.unreadable-${Date.now()}`;
-      await rename(statePath, kept).then(
-        () => ctx.log.warn(`Cannot read ${statePath} (${error.code}); moved it to ${kept} and started empty.`),
-        () => ctx.log.warn(`Cannot read ${statePath} (${error.code}) and could not move it; started empty. Fix its owner.`));
-    } else if (error.code !== "ENOENT") throw error;
-    stored = {};
+  // State lives in the Termix database (ctx.kv), which a file-owner change can never lock out.
+  // The old vm.json is only read once, to migrate; it is left in place as a backup.
+  let stored = await ctx.kv.get("state");
+  let migrate = false;
+  if (!stored) {
+    migrate = true;
+    try {
+      stored = JSON.parse(await readFile(statePath, "utf8"));
+    } catch (error) {
+      // Unreadable state (e.g. a file left by an older root-run plugin) must not stop startup.
+      if (error.code === "EACCES" || error.code === "EPERM") {
+        // Keep the old file for an admin to restore; renaming needs write access to the folder, not the file.
+        const kept = `${statePath}.unreadable-${Date.now()}`;
+        await rename(statePath, kept).then(
+          () => ctx.log.warn(`Cannot read ${statePath} (${error.code}); moved it to ${kept} and started empty.`),
+          () => ctx.log.warn(`Cannot read ${statePath} (${error.code}) and could not move it; started empty. Fix its owner.`));
+        migrate = false; // leave kv empty so a restored file is still migrated on the next start
+      } else if (error.code !== "ENOENT") throw error;
+      stored = {};
+    }
   }
   // Outlasts restarts: the banner stays until an admin restores or deletes the kept file.
   const stateWarning = (await readdir(dataDir).catch(() => [])).find(name => name.startsWith("vm.json.unreadable-")) || null;
@@ -82,12 +89,8 @@ export async function activate(ctx) {
   }) };
   let busy = false;
 
-  async function save() {
-    const temp = `${statePath}.tmp`;
-    await rm(temp, { force: true }); // a stale temp file owned by another user would make the write fail
-    await writeFile(temp, JSON.stringify(state), { mode: 0o600 });
-    await rename(temp, statePath);
-  }
+  const save = () => ctx.kv.set("state", state);
+  if (migrate) await save();
 
   function view() {
     return { guests: state.guests.map(guest => ({

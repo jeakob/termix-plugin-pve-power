@@ -36,7 +36,8 @@ On Termix 26.11.1 or newer with Operations Center enabled, the host page shows *
 
 ### Capabilities
 
-- `files:own` stores this plugin’s saved guest settings and monitoring state in its private data directory.
+- `kv:own` stores this plugin’s saved guest settings and monitoring state in the Termix database.
+- `files:own` reads the `vm.json` file older versions saved, once, to move it into the database.
 - `network:serve` serves the plugin’s authenticated API routes through Termix.
 - `hosts:read` lists the Termix hosts available to the current user so you can select a Proxmox host and connection host.
 - `ssh:connect` and `credentials:use` let the plugin run Proxmox `pvesh` commands through Termix’s SSH connection and saved authentication; the plugin does not read credential values.

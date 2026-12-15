@@ -13,6 +13,7 @@ test("multiple guests keep separate start and shutdown state, including migrated
   const routes = new Map();
   const commands = [];
   const statuses = { "qemu/101": "stopped", "lxc/202": "stopped", "qemu/303": "stopped" };
+  const kv = new Map();
   const impersonated = [];
   let tick;
   const client = {
@@ -38,6 +39,7 @@ test("multiple guests keep separate start and shutdown state, including migrated
   };
   const ctx = {
     files: { dataDir: () => dir },
+    kv: { get: async key => kv.get(key) ?? null, set: async (key, value) => void kv.set(key, structuredClone(value)) },
     http: { router: () => ({
       use() {},
       get(path, handler) { routes.set(`GET ${path}`, handler); },
@@ -101,12 +103,13 @@ test("multiple guests keep separate start and shutdown state, including migrated
     assert.equal((await call("POST", "/adopt", { key: "1:lxc:pve:202" })).output.guests[0].armed.shutdownRequestedAt, null);
     await tick();
     assert.equal(commands.filter(command => command.includes("/lxc/202/status/shutdown")).length, shutdownsBefore + 1);
-    const stored = JSON.parse(await readFile(join(dir, "vm.json"), "utf8"));
-    assert.equal(stored.guests.length, 1);
+    assert.equal(kv.get("state").guests.length, 1);
 
+    kv.clear(); // a 0.8.3 install: no kv state yet, only the old file
     await writeFile(join(dir, "vm.json"), JSON.stringify({ config: lxc, armed: { userId: "admin", requestedAt: Date.now(), bootEpoch: null, idleSamples: 0 }, last: { status: "starting" } }));
     await activate(ctx);
     const migrated = (await call("GET", "/vm")).output.guests;
+    assert.equal(kv.get("state").guests.length, 1); // migrated into kv
     assert.equal(migrated.length, 1);
     assert.equal(migrated[0].config.type, "lxc");
     assert.ok(migrated[0].armed);

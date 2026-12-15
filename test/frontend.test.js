@@ -59,11 +59,13 @@ test("host actions and mobile controls use the saved guest link", async () => {
     .replace('import React, { useEffect, useState } from "react";', 'const React = globalThis.__pveMocks.React; const { useEffect, useState } = React;')
     .replace('import { usePermission, usePluginApi, useSettings, useTranslation } from "@termix-ssh/plugin-sdk/frontend";', 'const { usePermission, usePluginApi, useSettings, useTranslation } = globalThis.__pveMocks.frontend;')
     .replace('import { ListBadge, PanelShell } from "@termix-ssh/plugin-sdk/ui";', 'const { ListBadge, PanelShell } = globalThis.__pveMocks.ui;')
-    .replace('import { toast } from "sonner";', 'const { toast } = globalThis.__pveMocks.sonner;');
+    .replace('import { toast } from "sonner";', 'const { toast } = globalThis.__pveMocks.sonner;')
+    .replace(/import \{ (.*) \} from "lucide-react";/, (_, names) => `const { ${names.replace(/(\w+) as (\w+)/g, "$1: $2")} } = globalThis.__pveMocks.lucide;`);
   globalThis.__pveMocks = {
     React,
     frontend: { usePermission() { return true; }, usePluginApi() { return api; }, useSettings() { return { values: { showStart: false }, loaded: true, save: async values => { calls.push(["settings", values]); } }; }, useTranslation() { return { t }; } },
     ui: { ListBadge() {}, PanelShell() {} },
+    lucide: Object.fromEntries(["Pencil", "Play", "PlugZap", "Power", "RotateCw", "Square"].map(name => [name, Object.assign(() => null, { displayName: name })])),
     sonner: { toast: { success(text) { toasts.push(text); }, info(text) { toasts.push(text); }, error(text) { toasts.push(`error: ${text}`); } } },
   };
   globalThis.confirm = () => true;

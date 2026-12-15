@@ -1,7 +1,7 @@
 {
   "id": "pve-power",
   "name": "Proxmox Power",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "Start Proxmox VMs and LXC containers on demand and shut them down after idle CPU use or a time limit.",
   "author": {
     "name": "jeakob",
@@ -21,6 +21,7 @@
   },
   "capabilities": [
     "files:own",
+    "kv:own",
     "network:serve",
     "hosts:read",
     "ssh:connect",

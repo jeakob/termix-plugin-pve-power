@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.4
+
+### Changed
+
+- Host actions and the rail entry use Lucide icons again. Termix 26.11 draws plugin icons by name and showed a puzzle piece for the plugin's own drawn icons.
+- Saved guests and monitoring state now live in the Termix database instead of `vm.json`, so a file owner change after a Termix upgrade can no longer lock the plugin out of them. Needs the new `kv:own` capability, which Termix asks you to approve when you update.
+- On first start the plugin copies a readable `vm.json` into the database and leaves the file in place as a backup. If the file cannot be read, the plugin starts empty as in 0.8.3, keeps its warning, and tries the file again on the next start until you add a guest.
+
 ## 0.8.3
 
 ### Fixed
