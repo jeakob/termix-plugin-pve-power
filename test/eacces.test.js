@@ -12,6 +12,7 @@ test("activate starts empty when the state file is unreadable (EACCES)", async (
   const warnings = [];
   const ctx = {
     files: { dataDir: () => "/nonexistent" },
+    kv: { get: async () => null, set: async () => { throw new Error("must not write kv when the file is unreadable"); } },
     log: { info() {}, error() {}, warn: m => warnings.push(m) },
     http: { router: () => ({ use() {}, get() {}, post() {} }) },
     rbac: { require: () => () => {} },

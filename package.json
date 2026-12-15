@@ -1,6 +1,6 @@
 {
   "name": "termix-plugin-pve-power",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@termix-ssh/plugin-sdk": "2.1.0",
+    "lucide-react": "^1.91.0",
     "sonner": "^2.0.8",
     "vitest": "^4.1.11"
   }
